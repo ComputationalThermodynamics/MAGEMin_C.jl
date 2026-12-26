@@ -220,10 +220,10 @@ function phosphate_saturation(      out     :: MAGEMin_C.gmin_struct{Float64, In
         K2O_mol     = out.SS_vec[find_liq_idx(out)].Comp[findfirst(isequal("K2O"), out.oxides)]
         T_K         = out.T_C + 273.15
 
-        AoCNK       = Al2O3_mol / (2.0*CaO_mol + Na2O_mol + K2O_mol)    # A over CNK
+        AoCNK       = Al2O3_mol / (CaO_mol + Na2O_mol + K2O_mol)    # A over CNK
 
-        C_P2O5_WH   = 52.5525567/ exp( (8400.0 + 2.64e4(SiO2_wt - 0.5))/T_K - (3.1 + 12.4(SiO2_wt - 0.5)) )  # wt% as in Harrison and Watson 1984
-        C_P2O5_liq  =  maximum([C_P2O5_WH * 1e4, (C_P2O5_WH * (AoCNK -1.0) * 6429.0/out.T_C) * 1e4])   # ppm Harrison and Watson 1984 + Correction from Bea et al. 1992
+        C_P2O5_WH   = 42.0/ exp( (8400.0 + 2.64e4(SiO2_wt - 0.5))/T_K - (3.1 + 12.4(SiO2_wt - 0.5)) )  # wt% as in Harrison and Watson 1984
+        C_P2O5_liq  =  C_P2O5_WH * exp(6429.0 * max(AoCNK - 1.0, 0.0)/out.T_C) * 1e4   # ppm Harrison and Watson 1984 + Correction from Bea et al. 1992
     elseif model == "Klein26"
         SiO2_wt     = out.SS_vec[find_liq_idx(out)].Comp_wt[findfirst(isequal("SiO2"), out.oxides)]
         Al2O3_mol   = out.SS_vec[find_liq_idx(out)].Comp[findfirst(isequal("Al2O3"), out.oxides)]
@@ -232,7 +232,7 @@ function phosphate_saturation(      out     :: MAGEMin_C.gmin_struct{Float64, In
         K2O_mol     = out.SS_vec[find_liq_idx(out)].Comp[findfirst(isequal("K2O"), out.oxides)]
         T_K         = out.T_C + 273.15
 
-        ASI         = Al2O3_mol / (2.0*CaO_mol + Na2O_mol + K2O_mol)    # A over CNK
+        ASI         = Al2O3_mol / (CaO_mol + Na2O_mol + K2O_mol)    # A over CNK
         log10_P2O5  = (1e4 * (-1.47 + 1.28 * SiO2_wt))/(T_K) + 12.79 + 1.06*ASI - 14.06 * SiO2_wt
         C_P2O5_liq  = exp10(log10_P2O5) * 1e4
     else
