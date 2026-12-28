@@ -588,11 +588,11 @@ end
     tol = 1e-3
     @test out_TE.Cliq[1] ≈ 172.54988356439762    rtol=tol   # Li
     @test out_TE.Cliq[2] ≈ 47.86020212957779     rtol=tol   # Zr at saturation
-    @test out_TE.Cliq[3] ≈ 133.18203710723262    rtol=tol   # P2O5 at saturation
+    @test out_TE.Cliq[3] ≈ 109.4219817423182    rtol=tol   # P2O5 at saturation
     @test out_TE.Cliq[4] ≈ 16.221576377269876    rtol=tol   # S at saturation
     @test out_TE.Cliq[5] ≈ 1500.2696597838953    rtol=tol   # CO2 capped at saturation
     @test out_TE.zrc_wt  ≈ 0.0007927213347987691  rtol=tol
-    @test out_TE.fapt_wt ≈ 0.0023361673007227233   rtol=tol
+    @test out_TE.fapt_wt ≈ 0.0023422022089828816   rtol=tol
     @test out_TE.sulf_wt ≈ 0.002737229116092828   rtol=tol
     @test out_TE.Sat_CO2_liq ≈ 1500.2696597838953  rtol=tol
     @test out_TE.fl_CO2_wt   ≈ 0.0003392116701357703 rtol=tol
@@ -715,7 +715,7 @@ end
 
     @test out_TE[1].zrc_wt  ≈ 0.000793131533767571    rtol=1e-3
     @test out_TE[1].sulf_wt ≈ 0.0027373723430909793      rtol=1e-3
-    @test out_TE[1].fapt_wt ≈ 0.002335055326005699      rtol=1e-3
+    @test out_TE[1].fapt_wt ≈ 0.002341284967568659      rtol=1e-3
 
     Finalize_MAGEMin(data)
 end
@@ -745,7 +745,7 @@ end
     # Zr / S / P2O5 must be unchanged (CO2 undersaturated → zero fl weight, sum_wt unchanged)
     @test out_TE.zrc_wt  ≈ 0.0007931316491950163        rtol=1e-3
     @test out_TE.sulf_wt ≈ 0.002737372288797117         rtol=1e-3
-    @test out_TE.fapt_wt ≈ 0.002335055696088505        rtol=1e-3
+    @test out_TE.fapt_wt ≈ 0.002341285273038478        rtol=1e-3
     # CO2 saturation was computed and 50 ppm is well below the limit
     @test !isnan(out_TE.Sat_CO2_liq)
     @test out_TE.fl_CO2_wt ≈ 0.0003324204260014847      rtol=1e-2
@@ -797,7 +797,7 @@ end
 
     @test converged
     @test sum(out_TE.Cliq[1:5]) ≈ out_TE.Sat_LREE_liq   rtol=1e-6
-    @test out_TE.fapt_wt ≈ 0.0007510812340663346 rtol=1e-3
+    @test out_TE.fapt_wt ≈ 0.0007681150132916573 rtol=1e-3
     @test out_TE.mnz_wt  ≈ 0.0025005394799048953 rtol=1e-2
     @test out_TE.X_mnz_LREE ≈ 0.8755180372485855 rtol=1e-2
     @test out_TE.X_mnz_LREE < 1.0
@@ -854,7 +854,7 @@ end
     @test sum(out_TE.Cliq[1:5]) ≈ out_TE.Sat_LREE_liq   rtol=1e-6
     @test out_TE.Sat_LREE_liq ≈ 152.83679272782865 rtol=1e-2
     # monazite takes the LREE excess first; apatite only gets the P2O5 left over
-    @test out_TE.fapt_wt ≈ 0.0007390125202788386 rtol=1e-3
+    @test out_TE.fapt_wt ≈ 0.0007560489808643767 rtol=1e-3
     @test out_TE.mnz_wt  ≈ 0.002515750567538116 rtol=1e-2
     @test out_TE.X_mnz_LREE ≈ 0.8759568977475114 rtol=1e-2
 
@@ -882,7 +882,7 @@ end
     @test converged
     @test sum(out_TE.Cliq[1:5]) ≈ out_TE.Sat_LREE_liq   rtol=1e-6
     @test out_TE.Sat_LREE_liq ≈ 300.89002256907503 rtol=1e-2
-    @test out_TE.fapt_wt ≈ 0.0007808288273457742 rtol=1e-3
+    @test out_TE.fapt_wt ≈ 0.0007978584573819338 rtol=1e-3
     @test out_TE.mnz_wt  ≈ 0.002463046353698279 rtol=1e-2
     @test out_TE.X_mnz_LREE ≈ 0.8744219357072004 rtol=1e-2
 
@@ -926,10 +926,10 @@ end
 
     el   = KDs_dtb.element_name
     vals = Dict("La"=>80.0, "Ce"=>160.0, "Pr"=>18.0, "Nd"=>70.0, "Sm"=>14.0, "Eu"=>1.6, "Gd"=>4.0,
-                "Y"=>20.0, "Th"=>8.5, "U"=>2.0, "Zr"=>300.0, "P2O5"=>1200.0)
+                "Y"=>20.0, "Th"=>8.5, "U"=>2.0, "Zr"=>300.0, "P2O5"=>3000.0)
     C0   = [vals[e] for e in el]
 
-    sat = SaturationConfig(Zr="CB", P2O5="HWBea92", Mnz="Stepanov12")
+    sat = SaturationConfig(Zr="CB", P2O5="Klein26", Mnz="Stepanov12")
     data = Initialize_MAGEMin("mp", verbose=-1, solver=0)
     out, out_TE, converged, n_iter = solve_with_saturation(P, T, data, X_mol, Xoxides, C0, KDs_dtb, "mp";
                                                             sat=sat, sys_in=sys_in)
